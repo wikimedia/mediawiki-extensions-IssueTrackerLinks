@@ -138,7 +138,7 @@ class LinkRegistry implements PageSaveCompleteHook, PageDeleteCompleteHook {
 			}
 			$rows[] = [
 				'itli_page_title' => $title->getDBkey(),
-				'itli_page_namespace' => $title->getNamespace(),
+				'itli_page_namespace' => (string)$title->getNamespace(),
 				'itli_wiki_id' => WikiMap::getCurrentWikiId(),
 				'itli_type' => $item['type'],
 				'itli_params' => json_encode( $item['params'] ),
@@ -165,7 +165,7 @@ class LinkRegistry implements PageSaveCompleteHook, PageDeleteCompleteHook {
 			->delete( self::ISSUE_TABLE )
 			->where( [
 				'itli_page_title' => $title->getDBkey(),
-				'itli_page_namespace' => $title->getNamespace(),
+				'itli_page_namespace' => (string)$title->getNamespace(),
 				'itli_wiki_id' => WikiMap::getCurrentWikiId(),
 			] )
 			->caller( __METHOD__ )
