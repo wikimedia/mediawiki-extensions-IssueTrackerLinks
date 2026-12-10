@@ -4,7 +4,9 @@
 -- See https://www.mediawiki.org/wiki/Manual:Schema_changes
 CREATE TABLE /*_*/issuetrackerlinks_auth_tokens (
   itlat_user INT UNSIGNED NOT NULL,
+  itlat_actor BIGINT UNSIGNED DEFAULT 0 NOT NULL,
   itlat_provider VARCHAR(255) NOT NULL,
   itlat_auth_data LONGBLOB NOT NULL,
-  UNIQUE INDEX issuetrackerlinks_auth_tokens_user_provider (itlat_user, itlat_provider)
+  UNIQUE INDEX issuetrackerlinks_auth_tokens_user_provider (itlat_user, itlat_provider),
+  INDEX issuetrackerlinks_auth_tokens_user_provider_actor (itlat_actor, itlat_provider)
 ) /*$wgDBTableOptions*/;

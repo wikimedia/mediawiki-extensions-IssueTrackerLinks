@@ -3,6 +3,7 @@
 namespace MediaWiki\Extension\IssueTrackerLinks\Hook;
 
 use MediaWiki\Extension\IssueTrackerLinks\Maintenance\CreateDefaultContent;
+use MediaWiki\Extension\IssueTrackerLinks\Maintenance\PopulateAuthTokensActor;
 use MediaWiki\Installer\Hook\LoadExtensionSchemaUpdatesHook;
 
 class RunDatabaseUpdates implements LoadExtensionSchemaUpdatesHook {
@@ -29,8 +30,15 @@ class RunDatabaseUpdates implements LoadExtensionSchemaUpdatesHook {
 			"$baseDir/db/$dbType/issuetrackerlinks_provider_config.sql"
 		);
 
+		$updater->addExtensionField(
+			'issuetrackerlinks_auth_tokens',
+			'itlat_actor',
+			"$baseDir/db/$dbType/issuetrackerlinks_auth_tokens_actor_patch.sql"
+		);
+
 		$updater->addPostDatabaseUpdateMaintenance(
 			CreateDefaultContent::class
 		);
+		$updater->addPostDatabaseUpdateMaintenance( PopulateAuthTokensActor::class );
 	}
 }

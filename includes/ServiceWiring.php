@@ -32,7 +32,7 @@ return [
 		return $store;
 	},
 	'IssueTrackerLinks.AuthDataStore' => static function ( MediaWikiServices $services ) {
-		return new AuthDataStore( $services->getDBLoadBalancer() );
+		return new AuthDataStore( $services->getDBLoadBalancer(), $services->getActorNormalization() );
 	},
 	'IssueTrackerLinks.ConfigJsonMutator' => static function ( MediaWikiServices $services ) {
 		return new ConfigJsonMutator(
