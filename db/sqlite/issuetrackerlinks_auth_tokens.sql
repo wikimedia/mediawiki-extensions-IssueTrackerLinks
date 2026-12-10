@@ -4,8 +4,11 @@
 -- See https://www.mediawiki.org/wiki/Manual:Schema_changes
 CREATE TABLE /*_*/issuetrackerlinks_auth_tokens (
   itlat_user INTEGER UNSIGNED NOT NULL,
+  itlat_actor BIGINT UNSIGNED DEFAULT 0 NOT NULL,
   itlat_provider VARCHAR(255) NOT NULL,
   itlat_auth_data BLOB NOT NULL
 );
 
 CREATE UNIQUE INDEX issuetrackerlinks_auth_tokens_user_provider ON /*_*/issuetrackerlinks_auth_tokens (itlat_user, itlat_provider);
+
+CREATE INDEX issuetrackerlinks_auth_tokens_user_provider_actor ON /*_*/issuetrackerlinks_auth_tokens (itlat_actor, itlat_provider);

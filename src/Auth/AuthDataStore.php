@@ -4,6 +4,7 @@ namespace MediaWiki\Extension\IssueTrackerLinks\Auth;
 
 use MediaWiki\Extension\IssueTrackerLinks\DataProvider;
 use MediaWiki\Permissions\Authority;
+use MediaWiki\User\ActorNormalization;
 use RuntimeException;
 use Wikimedia\Rdbms\ILoadBalancer;
 
@@ -13,18 +14,25 @@ final class AuthDataStore {
 
 	/**
 	 * @param ILoadBalancer $lb
+	 * @param ActorNormalization $actorNormalization
 	 */
 	public function __construct(
-		private readonly ILoadBalancer $lb
+		private readonly ILoadBalancer $lb,
+		private readonly ActorNormalization $actorNormalization
 	) {
 	}
 
 	public function getAuthData( DataProvider $dataProvider, Authority $forUser ): ?array {
-		$row = $this->lb->getConnection( DB_REPLICA )->newSelectQueryBuilder()
+		$dbr = $this->lb->getConnection( DB_REPLICA );
+		$actorId = $this->actorNormalization->findActorId( $forUser->getUser(), $dbr );
+		if ( $actorId === null ) {
+			return null;
+		}
+		$row = $dbr->newSelectQueryBuilder()
 			->select( 'itlat_auth_data' )
 			->from( self::TABLE_NAME )
 			->where( [
-				'itlat_user' => $forUser->getUser()->getId(),
+				'itlat_actor' => $actorId,
 				'itlat_provider' => $dataProvider->getId(),
 			] )
 			->caller( __METHOD__ )
@@ -50,13 +58,15 @@ final class AuthDataStore {
 		}
 
 		$this->invalidateAuthData( $dataProvider, $forUser );
+		$dbw = $this->lb->getConnection( DB_PRIMARY );
 		$row = [
 			'itlat_user' => $forUser->getUser()->getId(),
+			'itlat_actor' => $this->actorNormalization->acquireActorId( $forUser->getUser(), $dbw ),
 			'itlat_provider' => $dataProvider->getId(),
 			'itlat_auth_data' => json_encode( $data ),
 		];
 
-		$this->lb->getConnection( DB_PRIMARY )->newInsertQueryBuilder()
+		$dbw->newInsertQueryBuilder()
 			->table( self::TABLE_NAME )
 			->row( $row )
 			->caller( __METHOD__ )
@@ -72,10 +82,15 @@ final class AuthDataStore {
 		if ( !$forUser->getUser()->isRegistered() ) {
 			return;
 		}
-		$this->lb->getConnection( DB_PRIMARY )->newDeleteQueryBuilder()
+		$dbw = $this->lb->getConnection( DB_PRIMARY );
+		$actorId = $this->actorNormalization->findActorId( $forUser->getUser(), $dbw );
+		if ( $actorId === null ) {
+			return;
+		}
+		$dbw->newDeleteQueryBuilder()
 			->delete( self::TABLE_NAME )
 			->where( [
-				'itlat_user' => $forUser->getUser()->getId(),
+				'itlat_actor' => $actorId,
 				'itlat_provider' => $dataProvider->getId(),
 			] )
 			->caller( __METHOD__ )

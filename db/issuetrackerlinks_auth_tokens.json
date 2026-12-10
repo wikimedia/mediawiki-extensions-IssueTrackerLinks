@@ -9,6 +9,11 @@
 				"options": { "unsigned": true, "notnull": true }
 			},
 			{
+				"name": "itlat_actor",
+				"type": "bigint",
+				"options": { "unsigned": true, "notnull": true, "default": 0 }
+			},
+			{
 				"name": "itlat_provider",
 				"type": "string",
 				"options": { "length": 255, "notnull": true }
@@ -24,6 +29,10 @@
 			"name": "issuetrackerlinks_auth_tokens_user_provider",
 			"columns": [ "itlat_user", "itlat_provider" ],
 			"unique": true
+		}, {
+			"name": "issuetrackerlinks_auth_tokens_user_provider_actor",
+			"columns": [ "itlat_actor", "itlat_provider" ],
+			"unique": false
 		} ]
 	}
 ]
